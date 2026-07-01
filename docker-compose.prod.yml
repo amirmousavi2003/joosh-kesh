@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    restart: unless-stopped
+    # No host port mapping — only the backend container needs to reach
+    # Postgres, and that happens over the internal Docker network.
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        ENVIRONMENT: production
+    command: daphne -b 0.0.0.0 -p 8000 config.asgi:application
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+
+  # `frontend` is intentionally omitted here: in production the React app
+  # is built to static assets (`npm run build`) and served either via a
+  # dedicated Nginx/static container or the PaaS's static hosting (Liara/
+  # ArvanCloud) — not via the Vite dev server. We'll add that container
+  # definition once we reach the deployment phase.
+
+volumes:
+  postgres_data:
