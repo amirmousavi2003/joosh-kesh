@@ -1,0 +1,20 @@
+# Env
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.sqlite3
+staticfiles/
+backend/staticfiles/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Docker volumes are managed by Docker itself, not git
