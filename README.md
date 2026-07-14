@@ -1,70 +1,167 @@
-# Coffee Shop Management System
+# ☕ JoshKesh
 
-API-first coffee shop management platform — Farsi/RTL public frontend,
-Zarinpal payments, real-time Kitchen Display System, admin/inventory
-tooling. Built phase-by-phase, backend-first.
+<div align="right">
 
-## Status: Phase 1 complete
+**مدیریت هوشمند کافیشاپ | Smart Coffee Shop Management**
 
-**Done:** Docker Compose topology (local + prod), Django project skeleton
-with split settings (`base` / `local` / `production`), custom phone-number
-based `User` model with `customer/staff/admin` roles, and a cookie-based
-JWT authentication flow (register / login / refresh / logout / me).
+</div>
 
-**Verified:** `python manage.py check` passes, migrations apply cleanly,
-and the full auth lifecycle (register → login → me → refresh → logout →
-me-rejected) was exercised end-to-end via curl against a live dev server.
+<p align="center">
+  <img src="https://img.shields.io/badge/status-in%20progress-yellow?style=for-the-badge" alt="Status">
+  <img src="https://img.shields.io/badge/version-1.0.0-blue?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/django-4.2-green?style=for-the-badge&logo=django" alt="Django">
+  <img src="https://img.shields.io/badge/react-18-61DAFB?style=for-the-badge&logo=react" alt="React">
+</p>
 
-**Deferred on purpose:**
-- CSRF cookie wiring (`X-CSRFToken` header) — will be added once we
-  build the React side that actually needs to send unsafe requests.
-- `menu`, `orders`, `payments`, `inventory`, `analytics` apps currently
-  only have placeholder `apps.py` / empty `models.py` so `INSTALLED_APPS`
-  doesn't break — real models/views land in their respective phases.
-- Frontend is a bare Vite+React scaffold (RTL `<html dir="rtl" lang="fa">`
-  already set) — no UI built yet, per the agreed backend-first sequencing.
+---
 
-## Local setup
+## 🎯 What is JoshKesh?
 
-```bash
-cp .env.example .env        # fill in real values
-docker compose up --build
-```
+A complete management system for coffee shops — online ordering, staff dashboard, and real-time kitchen display. Built for Persian market needs with full RTL support.
 
-In another terminal:
+---
 
-```bash
-docker compose exec backend python manage.py migrate
-docker compose exec backend python manage.py createsuperuser
-```
+## ✨ Features
 
-- Backend: http://localhost:8000
-- Frontend (placeholder): http://localhost:5173
-- pgAdmin: http://localhost:5050
+- 📱 **Online Menu** — Browse, search, and order with size customization
+- 🛒 **Smart Cart** — Works for both guests and registered users
+- 👨‍🍳 **Staff Board** — Real-time order management with status tracking
+- 📊 **Admin Panel** — Full control over menu, prices, and availability
+- 🌙 **Dark Mode** — Comfortable viewing any time of day
+- 📱 **Mobile First** — Works great on phones and tablets
 
-## Auth API (Phase 1)
+---
 
-Base path: `/api/v1/auth/`
+## 🛠 Tech Stack
 
-| Method | Path | Auth required | Notes |
-|---|---|---|---|
-| POST | `register/` | No | `{phone_number, full_name, password, password_confirm}` → `201` |
-| POST | `login/` | No | `{phone_number, password}` → sets httpOnly `access_token` + `refresh_token` cookies |
-| POST | `refresh/` | No (reads refresh cookie) | Re-sets `access_token` cookie |
-| POST | `logout/` | Yes | Clears both cookies (refresh token is NOT server-side blacklisted — see code comments) |
-| GET | `me/` | Yes | Returns the logged-in user's public profile |
+| Layer | Technology |
+|-------|-----------|
+| Backend | Django 4.2 + DRF |
+| Database | PostgreSQL 16 + Redis 7 |
+| Frontend | React 18 + Vite + Tailwind CSS |
+| State | Zustand |
+| Real-time | Django Channels |
+| Deployment | Docker + Nginx |
 
-Tokens are **never** exposed in JSON response bodies — only as httpOnly
-`Set-Cookie` headers. This means the frontend must call `GET /me/` on app
-load to determine auth state, since JavaScript cannot read these cookies.
+---
 
-## Production
+## 🚀 Quick Start
 
 ```bash
-docker compose -f docker-compose.prod.yml up --build
+# Clone & start
+git clone [your-repo-url] JoshKesh
+cd JoshKesh
+docker-compose up -d
+
+# Setup database
+docker-compose exec backend python manage.py migrate
+docker-compose exec backend python manage.py createsuperuser
+
+# Visit
+# Frontend: http://localhost:5173
+# API: http://localhost:8000/api/v1
+# Admin: http://localhost:8000/admin/
 ```
 
-Requires `DJANGO_SETTINGS_MODULE=config.settings.production`,
-`ALLOWED_HOSTS`, and `CORS_ALLOWED_ORIGINS` set in `.env`. No `pgadmin` or
-Vite dev server in this file — frontend deployment (static build +
-Nginx/PaaS hosting) is deferred to the deployment phase.
+## 📖 Documentation
+API Reference — Complete endpoint documentation
+
+Phase Roadmap — Development phases & architecture
+
+AI Context — Project context for development tools
+
+## 🗺️ Roadmap
+✅ Completed
+User authentication (JWT + httpOnly cookies)
+
+Menu management (categories, items, sizes)
+
+Shopping cart & atomic checkout
+
+Order state machine
+
+React frontend with RTL support
+
+🚧 In Progress
+Phase 5 — Payment Integration
+
+Zarinpal gateway connection
+
+Payment verification flow
+
+Double-spending prevention
+
+Payment retry handling
+
+📋 Upcoming
+Phase 6 — Real-time Updates
+
+
+WebSocket staff board
+
+Live order notifications
+
+Kitchen display system
+
+Sound alerts for new orders
+
+Phase 7 — Inventory System
+
+
+Stock level tracking
+
+Auto mark items unavailable
+
+Low-stock alerts
+
+Stock consumption reports
+
+Phase 8 — Analytics
+
+
+Sales dashboards
+
+Revenue reports
+
+Popular items tracking
+
+Peak hours analysis
+
+Phase 9 — Production
+
+
+Liara deployment
+
+SSL & domain setup
+
+CDN configuration
+
+Monitoring & backups
+
+🔐 Security
+JWT tokens stored in httpOnly cookies (not localStorage)
+
+CSRF protection on all mutations
+
+Atomic transactions prevent race conditions
+
+Row-level locking for checkout operations
+
+Role-based access control (customer/staff/admin)
+
+📦 Project Structure
+text
+```
+JoshKesh/
+├── backend/           # Django + DRF API
+├── frontend/          # React SPA
+├── docker-compose.yml
+└── docs/              # Documentation
+License
+Readme
+```
+This project is proprietary and confidential. See LICENSE for details.
+
+Unauthorized copying, distribution, or use of this software is strictly prohibited.
+
+<p align="center"> <sub>© 2026 JoshKesh. All rights reserved.</sub> </p>
